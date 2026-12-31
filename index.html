@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Find Her</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10151a;color:#fff;font-family:Tahoma,Arial,sans-serif}
+#stage{position:relative;width:100%;height:100%;background:radial-gradient(ellipse at 50% 45%,#35404a,#10151a 75%);overflow:hidden}
+video{position:absolute;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.88}
+#shade{position:absolute;inset:0;background:linear-gradient(#0008,transparent 25%,transparent 70%,#0008);pointer-events:none}
+.hud{position:absolute;top:14px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:3}
+.panel{background:#1b1712d9;border:1px solid #c69b55;border-radius:12px;padding:9px 12px;box-shadow:0 3px 14px #0008;font-weight:bold}
+#hearts{color:#ff5364;font-size:20px;letter-spacing:2px}#timer{font-size:20px;color:#ffe1a1}#score{color:#ffd36b}
+#target{position:absolute;width:116px;height:190px;left:50%;top:52%;transform:translate(-50%,-50%);z-index:2;display:none;touch-action:manipulation;filter:drop-shadow(0 7px 10px #0009);animation:appear .35s ease-out}
+#target .hat{position:absolute;top:5px;left:20px;width:78px;height:22px;border-radius:50%;background:#392319;border-bottom:5px solid #9b6737}
+#target .head{position:absolute;top:20px;left:34px;width:49px;height:57px;border-radius:48% 48% 42% 42%;background:linear-gradient(90deg,#c58b5c,#f0c49b,#b9794d);border:2px solid #573724}
+#target .hair{position:absolute;top:22px;left:25px;width:67px;height:82px;border-radius:45%;background:#51301f;z-index:-1}
+#target .body{position:absolute;top:75px;left:24px;width:70px;height:88px;border-radius:20px 20px 10px 10px;background:linear-gradient(90deg,#513a2b,#e2d0b0,#513a2b);border:3px solid #39251b}
+#target .scarf{position:absolute;top:74px;left:37px;width:45px;height:15px;background:#8c2630;transform:rotate(4deg);z-index:1}
+#target .legs{position:absolute;top:153px;left:32px;width:55px;height:34px;border-left:12px solid #30251f;border-right:12px solid #30251f}
+@keyframes appear{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
+#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:42px;height:42px;border:1px solid #fff9;border-radius:50%;z-index:2;pointer-events:none}
+#cross:before,#cross:after{content:"";position:absolute;background:#fff9}#cross:before{width:1px;height:58px;left:20px;top:-9px}#cross:after{height:1px;width:58px;top:20px;left:-9px}
+#bottom{position:absolute;bottom:22px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;z-index:4}
+button{border:1px solid #e0b96e;background:linear-gradient(#76502c,#392719);color:white;border-radius:50px;padding:13px 18px;font-size:15px;font-weight:bold;box-shadow:0 4px 14px #0008}
+#find{background:linear-gradient(#e0a94d,#87521f);font-size:17px;padding:15px 24px}
+#hint{position:absolute;bottom:88px;left:12px;right:12px;text-align:center;color:#fff;text-shadow:0 2px 5px #000;z-index:3;font-size:13px}
+#start{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;padding:28px;text-align:center;background:#111b}
+#start h1{color:#f4c879;margin:0}#start p{line-height:1.8;color:#ddd}
+#toast{position:absolute;top:40%;left:0;right:0;text-align:center;font-size:34px;font-weight:bold;color:#ffe39b;text-shadow:0 3px 12px #000;z-index:5;display:none}
+</style></head>
+<body>
+<div id="stage">
+<video id="camera" autoplay playsinline muted></video><div id="shade"></div>
+<div class="hud"><div class="panel" id="hearts">♥ ♥ ♥</div><div class="panel" id="timer">60</div><div class="panel" id="score">⭐ 0 / 5</div></div>
+<div id="target" aria-label="شخصیت مخفی"><div class="hat"></div><div class="hair"></div><div class="head"></div><div class="body"></div><div class="scarf"></div><div class="legs"></div></div>
+<div id="cross"></div><div id="toast">💋 پیداش کردی!</div>
+<div id="hint">با حرکت گوشی اطراف را بگرد و وقتی پیدایش کردی لمسش کن.</div>
+<div id="bottom"><button id="boost">BOOST</button><button id="find">پیداش کردم!</button><button id="light">چراغ‌قوه</button></div>
+<div id="start"><h1>🤠 FIND HER</h1><p>برای شروع، دسترسی دوربین سلفی را فعال کن.<br>شخصیت را در تصویر پیدا کن و ۵ ستاره بگیر.</p><button id="startBtn">شروع بازی و فعال‌سازی دوربین</button><small>برای دوربین، بازی باید از طریق لینک HTTPS اجرا شود.</small></div>
+</div>
+<script>
+const video=document.getElementById('camera'),target=document.getElementById('target'),timerEl=document.getElementById('timer'),scoreEl=document.getElementById('score'),start=document.getElementById('start'),toast=document.getElementById('toast');
+let score=0,seconds=60,interval,flash=false;
+function moveTarget(){target.style.left=(12+Math.random()*76)+'%';target.style.top=(25+Math.random()*55)+'%';target.style.display='block'}
+async function begin(){try{const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});video.srcObject=stream;start.style.display='none';moveTarget();interval=setInterval(()=>{seconds--;timerEl.textContent=seconds;if(seconds<=0){clearInterval(interval);target.style.display='none';toast.textContent='⏱️ زمان تمام شد';toast.style.display='block'}},1000)}catch(e){alert('دوربین باز نشد. لینک باید HTTPS باشد و اجازه دوربین را در Chrome فعال کنی.')}} 
+function found(){if(seconds<=0)return;score++;scoreEl.textContent='⭐ '+score+' / 5';toast.textContent='💋 آفرین، پیداش کردی!';toast.style.display='block';setTimeout(()=>toast.style.display='none',900);if(score>=5){clearInterval(interval);target.style.display='none';toast.textContent='🏆 برنده شدی!';toast.style.display='block'}else{target.style.display='none';setTimeout(moveTarget,650)}}
+document.getElementById('startBtn').onclick=begin;document.getElementById('find').onclick=found;target.onclick=found;
+document.getElementById('boost').onclick=()=>{seconds=Math.min(60,seconds+5);timerEl.textContent=seconds};
+document.getElementById('light').onclick=async()=>{const track=video.srcObject?.getVideoTracks()[0];if(!track)return;try{const caps=track.getCapabilities();if(caps.torch){flash=!flash;await track.applyConstraints({advanced:[{torch:flash}]})}else alert('چراغ‌قوه در این گوشی/مرورگر پشتیبانی نمی‌شود.')}catch(e){alert('چراغ‌قوه پشتیبانی نشد.')}};
+</script></body></html>
